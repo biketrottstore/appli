@@ -263,12 +263,10 @@ function compress(file){
 // ---------- Boutique (site) et occasions ----------
 async function loadProducts(){
   try {
-    const r = await fetch(SHOP.site + "/wp-json/wc/store/v1/products?category=15&per_page=12&orderby=popularity&stock_status=instock");
+    const r = await fetch("https://europe-west1-biketrottstore2212.cloudfunctions.net/boutique");
     if (!r.ok) throw 0;
     const list = await r.json();
-    products = list.map(p => ({ name: p.name.replace(/&#\d+;|&[a-z]+;/g, m => { const t = document.createElement("textarea"); t.innerHTML = m; return t.value; }),
-      url: p.permalink, img: (p.images && p.images[0] && (p.images[0].thumbnail || p.images[0].src)) || "",
-      price: p.prices ? Number(p.prices.price) / Math.pow(10, p.prices.currency_minor_unit || 2) : null }));
+    products = list.map(p => ({ ...p, name: String(p.name || "").replace(/&#\d+;|&[a-z]+;/g, m => { const t = document.createElement("textarea"); t.innerHTML = m; return t.value; }) }));
   } catch(e) { products = []; }
   if (view === "home") render();
 }
