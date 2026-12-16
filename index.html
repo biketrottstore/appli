@@ -126,6 +126,15 @@ label.lb{display:block;font-weight:700;font-size:15px;margin:18px 0 8px}
 .install{display:flex;gap:12px;align-items:center}
 .install img{width:44px;height:44px;border-radius:12px}
 .install p{margin:0;font-size:14px}
+.acc{position:absolute;right:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:22px;background:#fff;border:0;display:flex;align-items:center;justify-content:center}
+.acc.on{background:var(--ink);color:#fff}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#fff;border-radius:16px;padding:5px;margin-top:16px}
+.tabs2 button{min-height:44px;border-radius:12px;border:0;background:transparent;font-weight:700;font-size:15px;color:var(--mute)}
+.tabs2 button.on{background:var(--ink);color:#fff}
+.link{background:none;border:0;color:var(--green-d);font-weight:700;padding:8px 0;font-size:14px}
+.okm{color:var(--green-d);font-size:14px;margin-top:8px}
+.resa{display:flex;flex-direction:column;gap:4px;border-top:2px solid var(--bg);padding-top:12px;margin-top:12px}
+.resa:first-of-type{border-top:0;padding-top:0;margin-top:0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 </head>
@@ -136,7 +145,8 @@ label.lb{display:block;font-weight:700;font-size:15px;margin:18px 0 8px}
 </a>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, doc, getDoc, getDocs, updateDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js";
+import { getFirestore, collection, addDoc, doc, getDoc, getDocs, setDoc, updateDoc, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyDOieMul7rE31bjbZTeG4WyvCBFW3-wGNw",
@@ -147,6 +157,7 @@ const app = initializeApp({
   appId: "1:518863129572:web:6083c370106486717355f1"
 });
 const db = getFirestore(app);
+const auth = getAuth(app); auth.languageCode = "fr";
 
 // ---------- Réglages boutique ----------
 const SHOP = { wa: "32487917696", tel: "+3228527178", telTxt: "02 852 71 78", addr: "Chaussée d'Alsemberg 144, 1060 Saint-Gilles",
@@ -191,7 +202,8 @@ const COUNTRIES = [["32","BE +32"],["33","FR +33"],["31","NL +31"],["49","DE +49
 // ---------- État ----------
 const fresh = () => ({ problems:{}, note:"", photos:[], brand:"", model:"", tire:"t85", wheel:"ar", brake:"resine", side:"av", ent:"petit", day:null, time:null, mode:"drop", name:"", cc:"32", phone:"" });
 let S = fresh();
-let view = "home", busy = false, errMsg = "", products = null, occasions = null, myResa = null, lastId = null;
+let view = "home", busy = false, errMsg = "", okMsg = "", products = null, occasions = null, myResa = null, lastId = null;
+let cancelAsk = null, user = null, profile = null, myList = [], authMode = "signup", authReady = false, afterAuth = null;
 try { const v = JSON.parse(localStorage.getItem("bts-client") || "{}"); if (v.name) S.name = v.name; if (v.cc) S.cc = v.cc; if (v.phone) S.phone = v.phone; } catch(e){}
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -277,22 +289,15 @@ async function loadOccasions(){
   } catch(e) { occasions = []; }
   if (view === "home") render();
 }
-async function loadMyResa(){
-  let ids = []; try { ids = JSON.parse(localStorage.getItem("bts-resas") || "[]"); } catch(e){}
-  for (const id of ids.slice().reverse()) {
-    try {
-      const s = await getDoc(doc(db, "demandes", id));
-      if (!s.exists()) continue;
-      const d = { id, ...s.data() };
-      const [y,m,dd] = (d.day||"").split("-").map(Number);
-      const when = new Date(y, m-1, dd, 23, 59);
-      if (d.status === "annulee" || when < new Date(Date.now() - 3*86400000)) continue;
-      myResa = d; break;
-    } catch(e) {}
-  }
-  if (view === "home") render();
+async function loadMine(){
+  if (!user) { myList = []; profile = null; return; }
+  try { const p = await getDoc(doc(db, "clients", user.uid)); profile = p.exists() ? p.data() : null; } catch(e) { console.error(e); }
+  if (!verified()) return;
+  try {
+    const sn = await getDocs(query(collection(db, "demandes"), where("uid", "==", user.uid)));
+    myList = sn.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.createdAt||0) - (a.createdAt||0)).slice(0, 20);
+  } catch(e) { console.error(e); }
 }
-
 // ---------- Vues ----------
 const I = {
   back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -302,9 +307,10 @@ const I = {
   tag: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00861a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
   chat: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00861a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
   check: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  user: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   pin: '📍', clock: '🕒', phone: '📞'
 };
-const header = (back, step) => `<div class="top">${back ? `<button class="back" data-go="${back}" aria-label="Retour">${I.back}</button>` : ""}<img src="logo.png" alt="Bike Trott Store">${step ? `<span class="step">${step}</span>` : ""}</div>`;
+const header = (back, step) => `<div class="top">${back ? `<button class="back" data-go="${back}" aria-label="Retour">${I.back}</button>` : ""}<img src="logo.png" alt="Bike Trott Store">${step ? `<span class="step">${step}</span>` : (view === "compte" ? "" : `<button class="acc ${user ? "on" : ""}" data-go="compte" aria-label="Mon compte">${I.user}</button>`)}</div>`;
 const FLOW = () => needsPrice() ? ["pb","photos","prix","slot","contact"] : ["pb","photos","slot","contact"];
 const stepTxt = (v) => { const f = FLOW(), i = f.indexOf(v); return (i+1)+"/"+f.length; };
 const prevOf = (v) => { const f = FLOW(), i = f.indexOf(v); return i > 0 ? f[i-1] : "home"; };
@@ -313,12 +319,13 @@ const bar = (label, enabled, sub) => `<div class="bar"><div class="in"><button c
 
 function vHome(){
   let h = header() + `<div class="hello"><small>Bienvenue chez Bike Trott Store</small><h1>On s'occupe de ta trott.</h1></div>`;
-  if (myResa) {
-    const st = ["traitee","confirmee"].includes(myResa.status) ? '<span class="status g">Confirmée ✅</span>' : '<span class="status">En attente de confirmation</span>';
+  const a = active();
+  if (a) {
+    const st = ["traitee","confirmee"].includes(a.status) ? '<span class="status g">Confirmée ✅</span>' : '<span class="status">En attente de confirmation</span>';
     h += `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><small style="font-weight:700;letter-spacing:.06em;color:var(--mute)">MA RÉSERVATION</small>${st}</div>
-      <h3 style="font-size:22px;margin-top:8px">${esc(longDay(myResa.day))} à ${esc(myResa.time)}</h3>
-      <div class="hint">${esc([myResa.brand, myResa.model].filter(Boolean).join(" ") || "Ta trottinette")}</div>
-      <div class="row">${myResa.suiviId ? `<a class="btn" href="${SUIVI + encodeURIComponent(myResa.suiviId)}">Voir le suivi</a>` : ""}<button class="btn ghost" data-resa>Détails</button></div></div>`;
+      <h3 style="font-size:22px;margin-top:8px">${esc(longDay(a.day))} à ${esc(a.time)}</h3>
+      <div class="hint">${esc([a.brand, a.model].filter(Boolean).join(" ") || "Ta trottinette")}</div>
+      <div class="row">${a.suiviId ? `<a class="btn" href="${SUIVI + encodeURIComponent(a.suiviId)}">Voir le suivi</a>` : ""}<button class="btn ghost" data-go="compte">Détails</button></div></div>`;
   }
   h += `<div class="hero"><div class="ic">${I.wrench}</div><h2>Ma trottinette a un problème</h2><p>Explique-nous en quelques touches, choisis ton heure, et ta place est réservée. Gratuit.</p><button class="btn" data-start>Réserver ma place</button></div>
   <div class="tiles">
@@ -398,17 +405,66 @@ function vSlot(){
     <button class="pick ${S.mode==="wait"?"on":""}" data-mode="wait"><b>J'attends sur place</b><span>Pour les petites réparations</span></button>
   </div>` + bar("Continuer", !!S.time, S.time && d ? "Le " + d.long + " à " + S.time : "Choisis une heure");
 }
+const verified = () => !!(user && user.emailVerified);
+const active = () => myList.find(d => ["nouvelle","confirmee"].includes(d.status) && d.day >= iso(new Date()));
+function phoneFields(){
+  return `<label class="lb" for="phone">Ton téléphone (WhatsApp de préférence)</label>
+  <div class="phone"><select id="cc" aria-label="Indicatif du pays">${COUNTRIES.map(([c,l]) => `<option value="${c}" ${S.cc===c?"selected":""}>${l}</option>`).join("")}<option value="x" ${S.cc==="x"?"selected":""}>Autre</option></select>
+  <input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" value="${esc(S.phone)}" placeholder="${S.cc==="x" ? "+ indicatif et numéro" : "0470 12 34 56"}"></div>`;
+}
+function authBox(){
+  if (!authReady) return `<div class="empty">Chargement…</div>`;
+  if (user && !verified()) return `<div class="card"><h3 style="font-size:22px">Confirme ton adresse e-mail</h3>
+    <p style="margin:8px 0 0">On t'a envoyé un e-mail à <b>${esc(user.email)}</b>. Ouvre-le et touche le lien de confirmation (regarde aussi dans les spams).</p>
+    <div class="row"><button class="btn" data-verified>J'ai confirmé</button></div>
+    <div class="row" style="margin-top:6px"><button class="link" data-resend>Renvoyer l'e-mail</button><button class="link" data-logout style="color:var(--mute)">Ce n'est pas moi</button></div>
+    ${errMsg ? `<div class="err" role="alert">${esc(errMsg)}</div>` : ""}${okMsg ? `<div class="okm">${esc(okMsg)}</div>` : ""}</div>`;
+  if (user) return "";
+  const m = authMode;
+  let h = `<div class="tabs2"><button class="${m==="signup"?"on":""}" data-am="signup">Créer mon compte</button><button class="${m!=="signup"?"on":""}" data-am="login">J'ai un compte</button></div>`;
+  if (m === "signup") h += `<label class="lb" for="name">Ton prénom</label><input id="name" maxlength="40" autocomplete="given-name" value="${esc(S.name)}" placeholder="Ex. : Karim">
+    ${phoneFields()}
+    <label class="lb" for="email">Ton e-mail</label><input id="email" type="email" autocomplete="email" maxlength="80" value="${esc(S.email||"")}" placeholder="ton@email.com">
+    <label class="lb" for="pass">Choisis un mot de passe</label><input id="pass" type="password" autocomplete="new-password" maxlength="60" placeholder="Au moins 6 caractères">`;
+  else if (m === "login") h += `<label class="lb" for="email">Ton e-mail</label><input id="email" type="email" autocomplete="email" maxlength="80" value="${esc(S.email||"")}">
+    <label class="lb" for="pass">Ton mot de passe</label><input id="pass" type="password" autocomplete="current-password" maxlength="60">
+    <button class="link" data-am="reset">Mot de passe oublié ?</button>`;
+  else h += `<label class="lb" for="email">Ton e-mail</label><input id="email" type="email" autocomplete="email" maxlength="80" value="${esc(S.email||"")}">
+    <p class="hint">On t'envoie un lien pour choisir un nouveau mot de passe.</p>`;
+  h += `${errMsg ? `<div class="err" role="alert">${esc(errMsg)}</div>` : ""}${okMsg ? `<div class="okm">${esc(okMsg)}</div>` : ""}
+    <div class="row"><button class="btn ${view==="compte"?"full":"dark full"}" data-auth>${busy ? "Un instant…" : m==="signup" ? "Créer mon compte" : m==="login" ? "Me connecter" : "Envoyer le lien"}</button></div>`;
+  return h;
+}
 function vContact(){
   const t = total();
-  return header(prevOf("contact"), stepTxt("contact")) + `<div class="title"><h1>Dernière étape</h1><p>Le ${esc(longDay(S.day))} à ${esc(S.time)} · ${S.mode==="drop" ? "je dépose" : "j'attends sur place"}</p></div>
-  ${summary()}
-  <label class="lb" for="name">Ton prénom</label><input id="name" maxlength="40" autocomplete="given-name" value="${esc(S.name)}" placeholder="Ex. : Karim">
-  <label class="lb" for="phone">Ton téléphone (WhatsApp de préférence)</label>
-  <div class="phone"><select id="cc" aria-label="Indicatif du pays">${COUNTRIES.map(([c,l]) => `<option value="${c}" ${S.cc===c?"selected":""}>${l}</option>`).join("")}<option value="x" ${S.cc==="x"?"selected":""}>Autre</option></select>
-  <input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" value="${esc(S.phone)}" placeholder="${S.cc==="x" ? "+ indicatif et numéro" : "0470 12 34 56"}"></div>
+  let h = header(prevOf("contact"), stepTxt("contact")) + `<div class="title"><h1>Dernière étape</h1><p>Le ${esc(longDay(S.day))} à ${esc(S.time)} · ${S.mode==="drop" ? "je dépose" : "j'attends sur place"}</p></div>${summary()}`;
+  if (!user || !verified()) {
+    h += `<p class="hint" style="margin-top:16px">Pour réserver, connecte-toi à ton compte Bike Trott Store. Tu le crées une seule fois, en 30 secondes.</p>` + authBox();
+    return h;
+  }
+  const a = active();
+  if (a) return h + `<div class="note" style="font-size:14px">Tu as déjà une réservation en cours, le ${esc(longDay(a.day))} à ${esc(a.time)}. Annule-la d'abord dans « Mon compte » si tu veux changer.</div><div class="row"><button class="btn dark" data-go="compte">Voir mon compte</button></div>`;
+  h += `<div class="card sum"><div class="l"><span>Au nom de</span><b>${esc(profile && profile.name || user.displayName || "")}</b></div><div class="l"><span>Téléphone</span><b>${esc(profile && profile.phone || "")}</b></div></div>
   ${errMsg ? `<div class="err" role="alert">${esc(errMsg)}</div>` : ""}
-  <div class="ok"><b>Rien à payer maintenant.</b>On te confirme ta place sur WhatsApp. Tu paies à la boutique, quand c'est réparé${t ? "" : ", après le diagnostic"}.</div>`
-  + bar(busy ? "Envoi en cours…" : "Envoyer ma réservation", !busy, "Gratuit · annulation en un clic");
+  <div class="ok"><b>Rien à payer maintenant.</b>On te confirme ta place sur WhatsApp. Tu paies à la boutique, quand c'est réparé${t ? "" : ", après le diagnostic"}.</div>`;
+  return h + bar(busy ? "Envoi en cours…" : "Envoyer ma réservation", !busy, "Gratuit · annulation en un clic");
+}
+function vCompte(){
+  let h = header("home") + `<div class="title"><h1>Mon compte</h1>${user ? "" : "<p>Crée ton compte pour réserver et suivre tes réparations.</p>"}</div>`;
+  if (!user || !verified()) return h + authBox();
+  h += `<div class="card sum"><div class="l"><span>Prénom</span><b>${esc(profile && profile.name || user.displayName || "")}</b></div><div class="l"><span>Téléphone</span><b>${esc(profile && profile.phone || "")}</b></div><div class="l"><span>E-mail</span><b class="w" style="text-align:right">${esc(user.email)}</b></div></div>`;
+  h += `<div class="sec"><h2>Mes réservations</h2></div><div class="card">`;
+  if (!myList.length) h += `<p style="margin:0" class="hint">Pas encore de réservation.</p><div class="row"><button class="btn" data-start>Réserver ma place</button></div>`;
+  for (const d of myList) {
+    const st = ["traitee","confirmee"].includes(d.status) ? '<span class="status g">Confirmée</span>' : d.status === "annulee" ? '<span class="status r">Annulée</span>' : '<span class="status">En attente</span>';
+    const pb = (d.problems||[]).map(k => (PROBLEMS.find(p => p[0]===k)||[k,k])[1]).join(", ");
+    const can = ["nouvelle","confirmee"].includes(d.status) && d.day >= iso(new Date());
+    h += `<div class="resa"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(longDay(d.day))} à ${esc(d.time)}</b>${st}</div>
+      <div class="hint" style="margin:0">${esc([d.brand,d.model].filter(Boolean).join(" ") || "Trottinette")} · ${esc(pb)}${d.estimate ? " · dès " + eur(d.estimate) : ""}</div>
+      <div class="row" style="margin-top:6px">${d.suiviId ? `<a class="btn" href="${SUIVI + encodeURIComponent(d.suiviId)}">Voir le suivi</a>` : ""}${can ? `<button class="btn ghost" data-cancel="${d.id}" style="color:#b3261e">${cancelAsk===d.id ? "Oui, annuler" : "Annuler"}</button>` : ""}</div></div>`;
+  }
+  h += `</div>${errMsg ? `<div class="err" role="alert">${esc(errMsg)}</div>` : ""}<div class="row"><button class="btn ghost" data-logout>Me déconnecter</button></div>`;
+  return h;
 }
 function vDone(){
   const d = myResa || {};
@@ -417,27 +473,14 @@ function vDone(){
   <div class="row"><button class="btn ghost" data-ics>Ajouter au calendrier</button><a class="btn ghost" href="${SHOP.maps}" target="_blank" rel="noopener">Itinéraire</a></div>
   <div class="row"><button class="btn dark" data-go="home">Retour à l'accueil</button></div>`;
 }
-function vResa(){
-  const d = myResa; if (!d) return vHome();
-  const st = ["traitee","confirmee"].includes(d.status) ? '<span class="status g">Confirmée ✅</span>' : d.status === "annulee" ? '<span class="status r">Annulée</span>' : '<span class="status">En attente de confirmation</span>';
-  const pb = (d.problems||[]).map(k => (PROBLEMS.find(p => p[0]===k)||[k,k])[1]).join(", ");
-  return header("home") + `<div class="title"><h1>Ma réservation</h1></div>
-  <div class="card sum"><div class="l"><span>Statut</span>${st}</div><div class="l"><span>Quand</span><b>${esc(longDay(d.day))} à ${esc(d.time)}</b></div>
-  <div class="l"><span>Trottinette</span><b>${esc([d.brand,d.model].filter(Boolean).join(" ") || "—")}</b></div><div class="l"><span>Problème</span><b class="w" style="text-align:right">${esc(pb)}</b></div>
-  ${d.estimate ? `<div class="l tot"><span>À partir de</span><span>${eur(d.estimate)}</span></div>` : ""}</div>
-  <div class="row">${d.suiviId ? `<a class="btn" href="${SUIVI + encodeURIComponent(d.suiviId)}">Voir le suivi</a>` : ""}<a class="btn ghost" href="${SHOP.maps}" target="_blank" rel="noopener">Itinéraire</a><button class="btn ghost" data-ics>Calendrier</button></div>
-  ${["nouvelle","confirmee"].includes(d.status) ? `<div class="row"><button class="btn ghost" data-cancel style="color:#b3261e">Annuler ma réservation</button></div>` : ""}
-  ${errMsg ? `<div class="err" role="alert">${esc(errMsg)}</div>` : ""}`;
-}
-
 function render(){
-  const V = { home: vHome, pb: vPb, photos: vPhotos, prix: vPrix, slot: vSlot, contact: vContact, done: vDone, resa: vResa }[view] || vHome;
+  const V = { home: vHome, pb: vPb, photos: vPhotos, prix: vPrix, slot: vSlot, contact: vContact, done: vDone, compte: vCompte }[view] || vHome;
   $("app").innerHTML = V();
-  $("wa").style.display = ["home","done","resa"].includes(view) ? "flex" : "none";
+  $("wa").style.display = ["home","done","compte"].includes(view) ? "flex" : "none";
 }
-function go(v, fromPop){ view = v; errMsg = ""; render(); window.scrollTo(0,0);
+function go(v, fromPop){ view = v; errMsg = ""; okMsg = ""; cancelAsk = null; render(); window.scrollTo(0,0);
   if (!fromPop) { const url = v === "home" ? location.pathname : "#" + v; if (v === "home" || v === "done") history.replaceState({ v }, "", url); else history.pushState({ v }, "", url); } }
-window.addEventListener("popstate", () => { const v = (location.hash || "").slice(1) || "home"; go(["pb","photos","prix","slot","contact","resa"].includes(v) ? v : "home", true); });
+window.addEventListener("popstate", () => { const v = (location.hash || "").slice(1) || "home"; go(["pb","photos","prix","slot","contact","compte"].includes(v) ? v : "home", true); });
 
 // ---------- Actions ----------
 document.addEventListener("click", async (e) => {
@@ -446,7 +489,11 @@ document.addEventListener("click", async (e) => {
   if (D.go) return go(D.go);
   if ("start" in D) { S = { ...fresh(), name: S.name, cc: S.cc, phone: S.phone }; if (D.start) S.problems[D.start] = true; return go("pb"); }
   if (D.scroll) { const el = $(D.scroll); if (el) el.scrollIntoView({ behavior: "smooth" }); return; }
-  if ("resa" in D) return go("resa");
+  if (D.am) { authMode = D.am; errMsg = ""; okMsg = ""; return render(); }
+  if ("auth" in D) return doAuth();
+  if ("resend" in D) { try { await sendEmailVerification(user); okMsg = "E-mail renvoyé."; errMsg = ""; } catch(err) { errMsg = authErr(err); } return render(); }
+  if ("verified" in D) { try { await user.reload(); await user.getIdToken(true); user = auth.currentUser; } catch(err) {} if (!verified()) { errMsg = "Ce n'est pas encore confirmé. Touche bien le lien dans l'e-mail, puis réessaie."; okMsg = ""; } else { errMsg = ""; await loadMine(); } return render(); }
+  if ("logout" in D) { await signOut(auth); myList = []; profile = null; return go("home"); }
   if (D.pb) { S.problems[D.pb] = !S.problems[D.pb]; return render(); }
   if ("addph" in D) return $("file").click();
   if (D.rmph) { S.photos.splice(+D.rmph, 1); return render(); }
@@ -460,7 +507,7 @@ document.addEventListener("click", async (e) => {
   if (D.time) { S.time = D.time; render(); const bt = document.querySelector("[data-next]"); if (bt) bt.focus({ preventScroll: true }); return; }
   if (D.mode) { S.mode = D.mode; return render(); }
   if ("ics" in D) return ics();
-  if ("cancel" in D) return cancel();
+  if (D.cancel) return cancel(D.cancel);
   if ("next" in D) {
     if (view === "contact") return send();
     const n = nextOf(view); if (n) go(n);
@@ -472,6 +519,7 @@ document.addEventListener("input", (e) => {
   if (t.id === "model") S.model = t.value;
   if (t.id === "name") S.name = t.value;
   if (t.id === "phone") S.phone = t.value;
+  if (t.id === "email") S.email = t.value;
 });
 document.addEventListener("change", async (e) => {
   const t = e.target;
@@ -490,15 +538,47 @@ function fullPhone(){
   if (p.startsWith("00")) return "+" + p.slice(2);
   return "+" + S.cc + p.replace(/^0/, "");
 }
-async function send(){
+const AUTHERR = { "auth/email-already-in-use": "Cet e-mail a déjà un compte. Touche « J'ai un compte ».", "auth/invalid-email": "Cet e-mail ne semble pas correct.",
+  "auth/weak-password": "Le mot de passe doit faire au moins 6 caractères.", "auth/invalid-credential": "E-mail ou mot de passe incorrect.", "auth/wrong-password": "E-mail ou mot de passe incorrect.",
+  "auth/user-not-found": "Pas de compte avec cet e-mail.", "auth/too-many-requests": "Trop d'essais. Attends quelques minutes.", "auth/network-request-failed": "Pas de connexion internet." };
+const authErr = (e) => AUTHERR[e && e.code] || "Ça n'a pas marché. Réessaie.";
+async function doAuth(){
   if (busy) return;
-  const name = S.name.trim(), phone = fullPhone();
-  if (name.length < 2) { errMsg = "Écris ton prénom."; return render(); }
-  if (!/^\+\d{8,15}$/.test(phone)) { errMsg = "Ce numéro ne semble pas complet. Vérifie-le."; return render(); }
+  const email = (S.email || "").trim(), pass = ($("pass") || {}).value || "";
+  errMsg = ""; okMsg = "";
+  if (authMode === "signup") {
+    const name = S.name.trim(), phone = fullPhone();
+    if (name.length < 2) { errMsg = "Écris ton prénom."; return render(); }
+    if (!/^\+\d{8,15}$/.test(phone)) { errMsg = "Ce numéro de téléphone ne semble pas complet."; return render(); }
+    if (pass.length < 6) { errMsg = "Le mot de passe doit faire au moins 6 caractères."; return render(); }
+    busy = true; render();
+    try {
+      const cred = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(cred.user, { displayName: name }).catch(() => {});
+      await setDoc(doc(db, "clients", cred.user.uid), { name, phone, email: cred.user.email, createdAt: Date.now() });
+      profile = { name, phone, email: cred.user.email };
+      await sendEmailVerification(cred.user).catch(() => {});
+      user = cred.user;
+    } catch(e) { console.error(e); errMsg = authErr(e); }
+  } else if (authMode === "login") {
+    busy = true; render();
+    try { const cred = await signInWithEmailAndPassword(auth, email, pass); user = cred.user; await loadMine(); }
+    catch(e) { errMsg = authErr(e); }
+  } else {
+    busy = true; render();
+    try { await sendPasswordResetEmail(auth, email); okMsg = "C'est envoyé ! Regarde ta boîte mail (et les spams)."; authMode = "login"; }
+    catch(e) { errMsg = authErr(e); }
+  }
+  busy = false; render();
+}
+async function send(){
+  if (busy || !verified()) return;
+  if (active()) { errMsg = "Tu as déjà une réservation en cours."; return render(); }
   busy = true; errMsg = ""; render();
   const L = lines();
   const data = {
-    name, phone, brand: S.brand, model: S.model.trim().slice(0,60), note: S.note.trim().slice(0,500),
+    uid: user.uid, email: user.email, name: (profile && profile.name) || user.displayName || "", phone: (profile && profile.phone) || "",
+    brand: S.brand, model: S.model.trim().slice(0,60), note: S.note.trim().slice(0,500),
     problems: Object.keys(S.problems).filter(k => S.problems[k]),
     choices: { tire: has("pneu") ? S.tire : "", wheel: has("pneu") ? S.wheel : "", brake: has("freins") ? S.brake : "", side: has("freins") ? S.side : "", entretien: has("entretien") ? S.ent : "" },
     lines: L.map(l => ({ label: l.label, price: l.price == null ? -1 : l.price })),
@@ -508,20 +588,19 @@ async function send(){
   try {
     const ref = await addDoc(collection(db, "demandes"), data);
     lastId = ref.id;
-    for (let i = 0; i < S.photos.length; i++) { try { await addDoc(collection(db, "demande_photos"), { demandeId: ref.id, order: i, data: S.photos[i] }); } catch(err) { console.error(err); } }
-    let ids = []; try { ids = JSON.parse(localStorage.getItem("bts-resas") || "[]"); } catch(err) {}
-    ids.push(ref.id); try { localStorage.setItem("bts-resas", JSON.stringify(ids.slice(-5))); localStorage.setItem("bts-client", JSON.stringify({ name, cc: S.cc, phone: S.phone })); } catch(err) {}
-    myResa = { id: ref.id, ...data };
+    for (let i = 0; i < S.photos.length; i++) { try { await addDoc(collection(db, "demande_photos"), { demandeId: ref.id, uid: user.uid, order: i, data: S.photos[i] }); } catch(err) { console.error(err); } }
+    myResa = { id: ref.id, ...data }; myList.unshift(myResa);
     busy = false; go("done");
   } catch(err) {
     console.error(err); busy = false;
-    errMsg = "L'envoi n'a pas marché. Vérifie ta connexion et réessaie, ou écris-nous sur WhatsApp.";
+    errMsg = err && err.code === "permission-denied" ? "Ta réservation n'a pas pu être enregistrée. Écris-nous sur WhatsApp, on s'en occupe." : "L'envoi n'a pas marché. Vérifie ta connexion et réessaie, ou écris-nous sur WhatsApp.";
     render();
   }
 }
-async function cancel(){
-  if (!myResa) return;
-  try { await updateDoc(doc(db, "demandes", myResa.id), { status: "annulee" }); myResa.status = "annulee"; const id = myResa.id; myResa = null; go("home"); loadMyResa(); }
+async function cancel(id){
+  if (cancelAsk !== id) { cancelAsk = id; return render(); }
+  cancelAsk = null;
+  try { await updateDoc(doc(db, "demandes", id), { status: "annulee" }); const d = myList.find(x => x.id === id); if (d) d.status = "annulee"; render(); }
   catch(err) { console.error(err); errMsg = "L'annulation n'a pas marché. Écris-nous sur WhatsApp."; render(); }
 }
 function ics(){
@@ -536,7 +615,11 @@ function ics(){
 
 if (location.hash) history.replaceState(null, "", location.pathname);
 render();
-loadProducts(); loadOccasions(); loadMyResa();
+loadProducts(); loadOccasions();
+onAuthStateChanged(auth, async (u) => {
+  if (u && !u.emailVerified) { try { await u.reload(); if (auth.currentUser && auth.currentUser.emailVerified) await auth.currentUser.getIdToken(true); } catch(e) {} u = auth.currentUser; }
+  user = u; await loadMine(); authReady = true; render();
+});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 </script>
 </body>
