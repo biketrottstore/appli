@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bike Trott Store – Réparation et vente de trottinettes</title>
+<meta name="description" content="Réserve ta réparation de trottinette en 1 minute chez Bike Trott Store, Saint-Gilles (Bruxelles). Prix à partir de, sans surprise.">
+<meta name="theme-color" content="#eef2ef">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bike Trott">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ef;--ink:#0c1410;--mute:#4f5d54;--soft:#8a978f;--line:#d6ded9;--card:#fff;--green:#00b31a;--green-d:#00861a;--green-l:#e6f4e9;--warn:#fff4e0;--warn-ink:#8a5a00}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Ubuntu,system-ui,sans-serif;font-size:16px;line-height:1.4}
+body{min-height:100vh}
+a{color:var(--green-d);text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+h1,h2,h3{font-family:Rajdhani,sans-serif;font-weight:700;margin:0;line-height:1.05}
+.wrap{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 20px) 20px 140px}
+.top{display:flex;align-items:center;justify-content:center;position:relative;min-height:78px}
+.top img{height:78px;width:auto;display:block}
+.back{position:absolute;left:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:22px;background:#fff;border:0;display:flex;align-items:center;justify-content:center}
+.step{position:absolute;right:0;top:50%;transform:translateY(-50%);font-weight:700;font-size:14px;color:var(--mute);background:#fff;border-radius:999px;padding:8px 12px}
+.hello{margin-top:18px}
+.hello small{font-size:15px;color:var(--mute)}
+.hello h1{font-size:34px;margin-top:2px}
+.title{margin-top:18px}
+.title h1{font-size:30px}
+.title p{margin:6px 0 0;color:var(--mute)}
+.card{background:var(--card);border-radius:24px;padding:18px;margin-top:16px}
+.hero{background:var(--ink);color:#fff;border-radius:28px;padding:22px;margin-top:18px}
+.hero .ic{width:48px;height:48px;border-radius:14px;background:var(--green);display:flex;align-items:center;justify-content:center}
+.hero h2{font-size:28px;margin-top:14px}
+.hero p{color:#c9d3cd;margin:8px 0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 22px;border-radius:999px;border:0;background:var(--green);color:#fff;font-weight:700;font-size:17px}
+.btn:disabled{background:#b9c4bd;cursor:default}
+.btn.dark{background:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn.full{width:100%}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{color:var(--ink);background:#fff;border-radius:22px;padding:16px;border:0;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.tile b{font-size:17px}
+.tile span{font-size:13px;color:var(--mute)}
+.sec{margin-top:28px;display:flex;align-items:baseline;justify-content:space-between}
+.sec h2{font-size:24px}
+.sec a{font-weight:700;font-size:14px}
+.hs{display:flex;gap:12px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 6px;scroll-snap-type:x mandatory}
+.hs::-webkit-scrollbar{display:none}
+.prod{flex:0 0 170px;scroll-snap-align:start;background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;color:var(--ink)}
+.prod .im{height:150px;background:#f6f8f6 center/contain no-repeat}
+.prod .tx{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex-grow:1}
+.prod .nm{font-size:14px;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prod .pr{font-weight:700;font-size:16px;margin-top:auto}
+.empty{color:var(--mute);font-size:14px;padding:14px;background:#fff;border-radius:18px;margin-top:12px}
+.info{display:flex;flex-direction:column;gap:10px;font-size:15px}
+.info div{display:flex;gap:10px;align-items:flex-start}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.pick{min-height:76px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:12px 14px;border-radius:18px;background:#fff;border:2px solid #fff}
+.pick b{font-size:15px}
+.pick span{font-size:12.5px;color:var(--mute)}
+.pick.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pick.on span{color:#c9d3cd}
+textarea,input,select{font:inherit;color:var(--ink);width:100%;border:2px solid var(--line);border-radius:16px;padding:14px;background:#fff;outline:none}
+textarea:focus,input:focus,select:focus{border-color:var(--green)}
+label.lb{display:block;font-weight:700;font-size:15px;margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:14px}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.seg{display:grid;gap:8px;margin-top:10px}
+.seg button{min-height:44px;border-radius:14px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:14px}
+.seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.opt{width:100%;min-height:64px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;background:#f6f8f6;border:2px solid #f6f8f6;text-align:left;margin-top:8px}
+.opt.on{background:var(--green-l);border-color:var(--green)}
+.opt .rd{width:20px;height:20px;border-radius:10px;flex-shrink:0;border:2px solid #b9c4bd;background:#fff}
+.opt.on .rd{border:6px solid var(--green)}
+.opt .t{flex-grow:1;display:flex;flex-direction:column;gap:2px}
+.opt .t b{font-size:15px}
+.opt .t span{font-size:12.5px;color:var(--mute)}
+.opt .p{font-weight:700;white-space:nowrap}
+.note{background:var(--warn);color:var(--warn-ink);border-radius:14px;padding:10px 12px;font-size:13px;margin-top:10px}
+.ok{background:var(--green-l);border-radius:18px;padding:14px;font-size:14px;margin-top:16px}
+.ok b{display:block;font-size:15px;margin-bottom:2px}
+.sum{display:flex;flex-direction:column;gap:6px;font-size:15px}
+.sum .l{display:flex;justify-content:space-between;gap:10px}
+.sum .l b{white-space:nowrap}
+.sum .l b.w{white-space:normal}
+.sum .tot{border-top:2px solid var(--bg);padding-top:10px;margin-top:4px;font-weight:700;font-size:18px}
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.ph{width:96px;height:96px;border-radius:18px;background:#fff center/cover no-repeat;position:relative}
+.ph button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:14px;border:0;background:var(--ink);color:#fff;font-size:14px}
+.add{width:96px;height:96px;border-radius:18px;border:2px dashed #b9c4bd;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.days{display:flex;gap:8px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px}
+.days::-webkit-scrollbar{display:none}
+.day{flex:0 0 64px;min-height:68px;border-radius:16px;background:#fff;border:2px solid #fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.day small{font-size:12px;font-weight:700;color:var(--mute)}
+.day b{font-size:20px}
+.day.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.day.on small{color:#c9d3cd}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.slot{min-height:44px;border-radius:14px;background:#fff;border:2px solid #fff;font-weight:700;font-size:15px}
+.slot.on{background:var(--green);color:#fff;border-color:var(--green)}
+.phone{display:flex;gap:8px}
+.phone select{width:118px;flex-shrink:0}
+.err{color:#b3261e;font-size:13px;margin-top:6px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(to top,var(--bg) 70%,rgba(238,242,239,0));z-index:5}
+.bar .in{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.bar small{text-align:center;color:var(--mute);font-size:13px}
+.wa{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 18px);width:60px;height:60px;border-radius:30px;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:6}
+.big{width:84px;height:84px;border-radius:42px;background:var(--green);display:flex;align-items:center;justify-content:center;margin:28px auto 0;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.big{animation:none}}
+.center{text-align:center}
+.status{display:inline-block;font-weight:700;font-size:13px;border-radius:999px;padding:6px 12px;background:var(--warn);color:var(--warn-ink)}
+.status.g{background:var(--green-l);color:var(--green-d)}
+.status.r{background:#fde7e5;color:#b3261e}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.row .btn{flex:1 1 140px}
+.hint{font-size:13px;color:var(--mute);margin-top:8px}
+.install{display:flex;gap:12px;align-items:center}
+.install img{width:44px;height:44px;border-radius:12px}
+.install p{margin:0;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-live="polite"></div>
+<a class="wa" id="wa" href="https://wa.me/32487917696" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2l-.5-.3Z"/></svg>
+</a>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, doc, getDoc, getDocs, updateDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js";
+
+const app = initializeApp({
+  apiKey: "AIzaSyDOieMul7rE31bjbZTeG4WyvCBFW3-wGNw",
+  authDomain: "biketrottstore2212.firebaseapp.com",
+  projectId: "biketrottstore2212",
+  storageBucket: "biketrottstore2212.firebasestorage.app",
+  messagingSenderId: "518863129572",
+  appId: "1:518863129572:web:6083c370106486717355f1"
+});
+const db = getFirestore(app);
+
+// ---------- Réglages boutique ----------
+const SHOP = { wa: "32487917696", tel: "+3228527178", telTxt: "02 852 71 78", addr: "Chaussée d'Alsemberg 144, 1060 Saint-Gilles",
+  maps: "https://www.google.com/maps/search/?api=1&query=Bike+Trott+Store+Chauss%C3%A9e+d%27Alsemberg+144+1060+Saint-Gilles",
+  site: "https://biketrottstore.com", openDays: [2,3,4,5,6], openH: 12, closeH: 20 };
+const SUIVI = "https://biketrottstore.github.io/fiches-atelier/suivi.html?id=";
+
+const PROBLEMS = [
+  ["allume","Ne s'allume plus","Rien ne se passe"],
+  ["charge","Ne charge plus","Batterie, chargeur"],
+  ["pneu","Pneu crevé","À plat, ou ça se dégonfle"],
+  ["freins","Freine mal","Ça grince ou ne freine plus"],
+  ["coupe","Coupe en roulant","S'arrête toute seule"],
+  ["erreur","Code erreur","Un message à l'écran"],
+  ["bruit","Bruit bizarre","Claquement, frottement"],
+  ["chute","Chute ou accident","Pièces cassées"],
+  ["entretien","Entretien","Révision complète"],
+  ["autre","Je ne sais pas","On regarde avec toi"]
+];
+const BRANDS = ["Xiaomi","Ninebot","Dualtron","Kaabo","Vsett","Inokim","Nami","Autre"];
+const TIRES = [
+  ["ch","Chambre à air seulement","8,5 à 10 pouces · +20 € sur la roue moteur",50],
+  ["t85","Pneu 8,5 pouces standard","Montage inclus",50],
+  ["t10","Pneu 10 pouces standard","Montage inclus",69],
+  ["t10t","Pneu 10 pouces tubeless","Sans chambre à air",80],
+  ["t11","Pneu 11 pouces standard","Grosses trottinettes",80],
+  ["pmt","Pneu 11 pouces PMT premium","Gamme 90 ou 100 · meilleure adhérence",100],
+  ["nsp","Je ne sais pas","On regarde ensemble au dépôt",null]
+];
+const BRAKES = [
+  ["reglage","Réglage freins mécaniques","Avant et arrière",30,false],
+  ["resine","Plaquettes résine","Par côté, montage inclus",40,true],
+  ["premium","Plaquettes premium","Par côté, durent plus longtemps",50,true],
+  ["purge","Purge frein hydraulique","Par côté",25,true],
+  ["disque","Disque de frein 140, 160 ou 180 mm","Par côté, pose comprise",30,true],
+  ["nsp","Je ne sais pas","On regarde ensemble au dépôt",null,false]
+];
+const ENTRETIEN = [["petit","Petit entretien","Contrôle, réglages, serrage",69],["grand","Grand entretien","Révision complète",99]];
+const SIDES = [["av","Avant"],["ar","Arrière"],["2","Les deux"]];
+const COUNTRIES = [["32","BE +32"],["33","FR +33"],["31","NL +31"],["49","DE +49"],["212","MA +212"],["213","DZ +213"],["216","TN +216"],["55","BR +55"],["351","PT +351"],["34","ES +34"],["39","IT +39"],["44","UK +44"]];
+
+// ---------- État ----------
+const fresh = () => ({ problems:{}, note:"", photos:[], brand:"", model:"", tire:"t85", wheel:"ar", brake:"resine", side:"av", ent:"petit", day:null, time:null, mode:"drop", name:"", cc:"32", phone:"" });
+let S = fresh();
+let view = "home", busy = false, errMsg = "", products = null, occasions = null, myResa = null, lastId = null;
+try { const v = JSON.parse(localStorage.getItem("bts-client") || "{}"); if (v.name) S.name = v.name; if (v.cc) S.cc = v.cc; if (v.phone) S.phone = v.phone; } catch(e){}
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur = (n) => (Math.round(n*100)/100).toLocaleString("fr-BE",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2}) + " €";
+const has = (id) => !!S.problems[id];
+const needsPrice = () => has("pneu") || has("freins") || has("entretien");
+
+// ---------- Prix ----------
+function lines(){
+  const L = [];
+  if (has("pneu")) {
+    const t = TIRES.find(x => x[0] === S.tire), n = S.wheel === "2" ? 2 : 1;
+    const w = SIDES.find(x => x[0] === S.wheel)[1].toLowerCase();
+    L.push({ label: (t[0]==="nsp" ? "Pneu / chambre à air" : t[1]) + " · " + w, price: t[3] == null ? null : t[3]*n });
+  }
+  if (has("freins")) {
+    const b = BRAKES.find(x => x[0] === S.brake), n = b[4] && S.side === "2" ? 2 : 1;
+    const w = b[4] ? " · " + SIDES.find(x => x[0] === S.side)[1].toLowerCase() : "";
+    L.push({ label: (b[0]==="nsp" ? "Freins" : b[1]) + w, price: b[3] == null ? null : b[3]*n });
+  }
+  if (has("entretien")) { const e = ENTRETIEN.find(x => x[0] === S.ent); L.push({ label: e[1], price: e[3] }); }
+  const other = Object.keys(S.problems).filter(k => S.problems[k] && !["pneu","freins","entretien"].includes(k));
+  if (other.length) L.push({ label: "Diagnostic : " + other.map(k => PROBLEMS.find(p => p[0]===k)[1].toLowerCase()).join(", "), price: null, devis: true });
+  return L;
+}
+const total = () => lines().reduce((s,l) => s + (l.price || 0), 0);
+
+// ---------- Créneaux ----------
+const DOW = ["DIM","LUN","MAR","MER","JEU","VEN","SAM"];
+const DOWL = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+const MON = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const iso = (d) => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function times(dayIso){
+  const out = [], now = new Date(), today = iso(now) === dayIso;
+  for (let h = SHOP.openH; h < SHOP.closeH; h++) for (const m of [0,30]) {
+    if (today && (h*60+m) < now.getHours()*60 + now.getMinutes() + 60) continue;
+    out.push(String(h).padStart(2,"0")+":"+(m?"30":"00"));
+  }
+  return out;
+}
+function days(){
+  const out = []; const d = new Date(); d.setHours(12,0,0,0);
+  for (let i = 0; out.length < 10 && i < 30; i++, d.setDate(d.getDate()+1)) {
+    if (!SHOP.openDays.includes(d.getDay())) continue;
+    const k = iso(d); if (!times(k).length) continue;
+    out.push({ k, dow: DOW[d.getDay()], num: d.getDate(), long: DOWL[d.getDay()]+" "+d.getDate()+" "+MON[d.getMonth()] });
+  }
+  return out;
+}
+const longDay = (k) => { const [y,m,d] = k.split("-").map(Number); const x = new Date(y,m-1,d); return DOWL[x.getDay()]+" "+d+" "+MON[m-1]; };
+
+// ---------- Photos ----------
+function compress(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const max = 1280, r = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width*r); c.height = Math.round(img.height*r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      let q = .72, out = c.toDataURL("image/jpeg", q);
+      while (out.length > 700000 && q > .35) { q -= .1; out = c.toDataURL("image/jpeg", q); }
+      res(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("photo")); };
+    img.src = url;
+  });
+}
+
+// ---------- Boutique (site) et occasions ----------
+async function loadProducts(){
+  try {
+    const r = await fetch(SHOP.site + "/wp-json/wc/store/v1/products?category=15&per_page=12&orderby=popularity&stock_status=instock");
+    if (!r.ok) throw 0;
+    const list = await r.json();
+    products = list.map(p => ({ name: p.name.replace(/&#\d+;|&[a-z]+;/g, m => { const t = document.createElement("textarea"); t.innerHTML = m; return t.value; }),
+      url: p.permalink, img: (p.images && p.images[0] && (p.images[0].thumbnail || p.images[0].src)) || "",
+      price: p.prices ? Number(p.prices.price) / Math.pow(10, p.prices.currency_minor_unit || 2) : null }));
+  } catch(e) { products = []; }
+  if (view === "home") render();
+}
+async function loadOccasions(){
+  try {
+    const snap = await getDocs(query(collection(db, "annonces"), orderBy("publishedAt","desc"), limit(12)));
+    occasions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch(e) { occasions = []; }
+  if (view === "home") render();
+}
+async function loadMyResa(){
+  let ids = []; try { ids = JSON.parse(localStorage.getItem("bts-resas") || "[]"); } catch(e){}
+  for (const id of ids.slice().reverse()) {
+    try {
+      const s = await getDoc(doc(db, "demandes", id));
+      if (!s.exists()) continue;
+      const d = { id, ...s.data() };
+      const [y,m,dd] = (d.day||"").split("-").map(Number);
+      const when = new Date(y, m-1, dd, 23, 59);
+      if (d.status === "annulee" || when < new Date(Date.now() - 3*86400000)) continue;
+      myResa = d; break;
+    } catch(e) {}
+  }
+  if (view === "home") render();
+}
+
+// ---------- Vues ----------
+const I = {
+  back: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+  wrench: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
+  cal: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00861a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  trott: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00861a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M8 18h8l-3-12h3"/></svg>',
+  tag: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00861a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>',
+  chat: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#00861a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  check: '<svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>',
+  pin: '📍', clock: '🕒', phone: '📞'
+};
+const header = (back, step) => `<div class="top">${back ? `<button class="back" data-go="${back}" aria-label="Retour">${I.back}</button>` : ""}<img src="logo.png" alt="Bike Trott Store">${step ? `<span class="step">${step}</span>` : ""}</div>`;
+const FLOW = () => needsPrice() ? ["pb","photos","prix","slot","contact"] : ["pb","photos","slot","contact"];
+const stepTxt = (v) => { const f = FLOW(), i = f.indexOf(v); return (i+1)+"/"+f.length; };
+const prevOf = (v) => { const f = FLOW(), i = f.indexOf(v); return i > 0 ? f[i-1] : "home"; };
+const nextOf = (v) => { const f = FLOW(), i = f.indexOf(v); return f[i+1]; };
+const bar = (label, enabled, sub) => `<div class="bar"><div class="in"><button class="btn full" data-next ${enabled ? "" : "disabled"}>${label}</button>${sub ? `<small>${sub}</small>` : ""}</div></div>`;
+
+function vHome(){
+  let h = header() + `<div class="hello"><small>Bienvenue chez Bike Trott Store</small><h1>On s'occupe de ta trott.</h1></div>`;
+  if (myResa) {
+    const st = ["traitee","confirmee"].includes(myResa.status) ? '<span class="status g">Confirmée ✅</span>' : '<span class="status">En attente de confirmation</span>';
+    h += `<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><small style="font-weight:700;letter-spacing:.06em;color:var(--mute)">MA RÉSERVATION</small>${st}</div>
+      <h3 style="font-size:22px;margin-top:8px">${esc(longDay(myResa.day))} à ${esc(myResa.time)}</h3>
+      <div class="hint">${esc([myResa.brand, myResa.model].filter(Boolean).join(" ") || "Ta trottinette")}</div>
+      <div class="row">${myResa.suiviId ? `<a class="btn" href="${SUIVI + encodeURIComponent(myResa.suiviId)}">Voir le suivi</a>` : ""}<button class="btn ghost" data-resa>Détails</button></div></div>`;
+  }
+  h += `<div class="hero"><div class="ic">${I.wrench}</div><h2>Ma trottinette a un problème</h2><p>Explique-nous en quelques touches, choisis ton heure, et ta place est réservée. Gratuit.</p><button class="btn" data-start>Réserver ma place</button></div>
+  <div class="tiles">
+    <button class="tile" data-start="entretien">${I.cal}<b>Entretien</b><span>Petit 69 € · grand 99 €</span></button>
+    <button class="tile" data-scroll="neuves">${I.trott}<b>Acheter une trott</b><span>Neuves, prix boutique</span></button>
+    <button class="tile" data-scroll="occasions">${I.tag}<b>Occasions</b><span>Contrôlées à l'atelier</span></button>
+    <a class="tile" href="https://wa.me/${SHOP.wa}?text=${encodeURIComponent("Bonjour Bike Trott Store, j'ai une question :")}" target="_blank" rel="noopener">${I.chat}<b>Une question ?</b><span>Écris-nous sur WhatsApp</span></a>
+  </div>`;
+  h += `<div class="sec" id="neuves"><h2>Trottinettes neuves</h2><a href="${SHOP.site}/product-category/trotinettes/" target="_blank" rel="noopener">Tout voir</a></div>`;
+  if (products === null) h += `<div class="empty">Chargement…</div>`;
+  else if (!products.length) h += `<div class="empty">Retrouve toutes nos trottinettes sur <a href="${SHOP.site}/product-category/trotinettes/" target="_blank" rel="noopener">biketrottstore.com</a>.</div>`;
+  else h += `<div class="hs">${products.map(p => `<a class="prod" href="${esc(p.url)}" target="_blank" rel="noopener"><div class="im" style="background-image:url('${esc(p.img)}')"></div><div class="tx"><div class="nm">${esc(p.name)}</div>${p.price ? `<div class="pr">${eur(p.price)}</div>` : ""}</div></a>`).join("")}</div>`;
+  h += `<div class="sec" id="occasions"><h2>Occasions</h2></div>`;
+  if (occasions === null) h += `<div class="empty">Chargement…</div>`;
+  else if (!occasions.length) h += `<div class="empty">Pas d'occasion en ce moment. Demande-nous sur WhatsApp, on en reçoit souvent.</div>`;
+  else h += `<div class="hs">${occasions.map(o => `<a class="prod" href="https://wa.me/${SHOP.wa}?text=${encodeURIComponent("Bonjour, l'occasion " + (o.model||"") + (o.price ? " à " + o.price + " €" : "") + " est encore disponible ?")}" target="_blank" rel="noopener"><div class="im" style="background-image:url('${esc(o.thumb||"")}');background-size:cover"></div><div class="tx"><div class="nm">${esc(o.model||"Trottinette")}</div><div class="hint" style="margin:0">${esc([o.state,o.km ? o.km+" km" : ""].filter(Boolean).join(" · "))}</div>${o.price ? `<div class="pr">${esc(o.price)} €</div>` : ""}</div></a>`).join("")}</div><p class="hint">Touche une occasion pour nous écrire sur WhatsApp.</p>`;
+  h += `<div class="card info"><div><span>${I.pin}</span><a href="${SHOP.maps}" target="_blank" rel="noopener">${esc(SHOP.addr)}</a></div><div><span>${I.clock}</span><span>Du mardi au samedi, de 12 h à 20 h</span></div><div><span>${I.phone}</span><a href="tel:${SHOP.tel}">${SHOP.telTxt}</a></div></div>`;
+  if (!matchMedia("(display-mode: standalone)").matches && !navigator.standalone) {
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    h += `<div class="card install"><img src="icon-192.png" alt=""><p><b>Installe l'appli</b><br>${ios ? "Touche le bouton Partager <b>⬆︎</b>, puis « Sur l'écran d'accueil »." : "Ouvre le menu <b>⋮</b> du navigateur, puis « Installer l'application »."}</p></div>`;
+  }
+  return h;
+}
+function vPb(){
+  const n = Object.values(S.problems).filter(Boolean).length;
+  return header(prevOf("pb"), stepTxt("pb")) + `<div class="title"><h1>Qu'est-ce qui ne va pas&nbsp;?</h1><p>Touche tout ce qui correspond. Pas besoin d'être mécano.</p></div>
+  <div class="grid2">${PROBLEMS.map(([id,l,hint]) => `<button class="pick ${has(id)?"on":""}" data-pb="${id}" aria-pressed="${has(id)}"><b>${l}</b><span>${hint}</span></button>`).join("")}</div>
+  <label class="lb" for="note">Autre chose à dire ? (facultatif)</label><textarea id="note" rows="3" maxlength="500" placeholder="Ex. : le pneu arrière est à plat depuis hier">${esc(S.note)}</textarea>`
+  + bar("Continuer", n > 0, n ? n + (n>1 ? " problèmes choisis" : " problème choisi") : "Choisis au moins un problème");
+}
+function vPhotos(){
+  return header(prevOf("photos"), stepTxt("photos")) + `<div class="title"><h1>Montre-nous</h1><p>Une photo du problème, et on prépare déjà la bonne pièce. Pas de photo ? Pas grave.</p></div>
+  <div class="photos">${S.photos.map((p,i) => `<div class="ph" style="background-image:url('${p}')"><button data-rmph="${i}" aria-label="Retirer la photo ${i+1}">✕</button></div>`).join("")}
+  ${S.photos.length < 3 ? `<button class="add" data-addph><span style="font-size:26px;line-height:1">＋</span>Ajouter</button>` : ""}</div>
+  <input type="file" id="file" accept="image/*" multiple class="sr" tabindex="-1">
+  <label class="lb">Ta marque</label><div class="chips">${BRANDS.map(b => `<button class="chip ${S.brand===b?"on":""}" data-brand="${b}" aria-pressed="${S.brand===b}">${b}</button>`).join("")}</div>
+  <label class="lb" for="model">Modèle (si tu le connais)</label><input id="model" maxlength="60" placeholder="Ex. : Pro 2, Max G30, Thunder…" value="${esc(S.model)}">`
+  + bar("Continuer", true, S.photos.length ? "" : "Tu peux continuer sans photo");
+}
+function vPrix(){
+  let h = header(prevOf("prix"), stepTxt("prix")) + `<div class="title"><h1>Ton prix</h1><p>Choisis ce qu'il te faut. On confirme le prix exact au dépôt, avant de toucher à ta trottinette.</p></div>`;
+  if (has("pneu")) {
+    h += `<div class="card"><h3 style="font-size:20px">Pneu crevé</h3>${TIRES.map(([id,n,s,p]) => `<button class="opt ${S.tire===id?"on":""}" data-tire="${id}" aria-pressed="${S.tire===id}"><span class="rd"></span><span class="t"><b>${n}</b><span>${s}</span></span><span class="p">${p==null?"":"dès "+p+" €"}</span></button>`).join("")}
+    <label class="lb">Quelle roue ?</label><div class="seg" style="grid-template-columns:1fr 1fr 1fr">${SIDES.map(([id,l]) => `<button class="${S.wheel===id?"on":""}" data-wheel="${id}">${l}</button>`).join("")}</div></div>`;
+  }
+  if (has("freins")) {
+    const b = BRAKES.find(x => x[0] === S.brake);
+    h += `<div class="card"><h3 style="font-size:20px">Freins</h3>${BRAKES.map(([id,n,s,p]) => `<button class="opt ${S.brake===id?"on":""}" data-brake="${id}" aria-pressed="${S.brake===id}"><span class="rd"></span><span class="t"><b>${n}</b><span>${s}</span></span><span class="p">${p==null?"":"dès "+p+" €"}</span></button>`).join("")}
+    ${S.brake==="disque" ? `<div class="note">Sur certains modèles, le câble passe au milieu du moteur : il faut le déconnecter. Côté câble moteur : <b>+30 €</b>, confirmé au dépôt.</div>` : ""}
+    ${b[4] ? `<label class="lb">Quel côté ?</label><div class="seg" style="grid-template-columns:1fr 1fr 1fr">${SIDES.map(([id,l]) => `<button class="${S.side===id?"on":""}" data-side="${id}">${l}</button>`).join("")}</div>` : ""}</div>`;
+  }
+  if (has("entretien")) {
+    h += `<div class="card"><h3 style="font-size:20px">Entretien</h3>${ENTRETIEN.map(([id,n,s,p]) => `<button class="opt ${S.ent===id?"on":""}" data-ent="${id}" aria-pressed="${S.ent===id}"><span class="rd"></span><span class="t"><b>${n}</b><span>${s}</span></span><span class="p">${p} €</span></button>`).join("")}</div>`;
+  }
+  h += summary();
+  h += `<div class="ok"><b>Jamais de surprise.</b>Le prix exact est confirmé au dépôt, en 2 minutes. Pneus, plaquettes et disques sont des pièces d'usure : leur durée dépend de ton utilisation.</div>`;
+  return h + bar("Choisir mon heure", true);
+}
+function summary(){
+  const L = lines(); if (!L.length) return "";
+  const t = total();
+  return `<div class="card sum">${L.map(l => `<div class="l"><span>${esc(l.label)}</span><b>${l.price==null ? (l.devis ? "devis" : "à voir") : "dès "+eur(l.price)}</b></div>`).join("")}
+  ${t ? `<div class="l tot"><span>À partir de</span><span>${eur(t)}</span></div>` : ""}
+  ${L.some(l => l.devis) ? `<div class="hint">Pour le reste, on fait un diagnostic sur place et on te donne le prix avant de réparer.</div>` : ""}</div>`;
+}
+function vSlot(){
+  const D = days(); if (!S.day || !D.find(d => d.k === S.day)) { S.day = D[0] && D[0].k; S.time = null; }
+  const T = S.day ? times(S.day) : [];
+  if (S.time && !T.includes(S.time)) S.time = null;
+  const d = D.find(x => x.k === S.day);
+  return header(prevOf("slot"), stepTxt("slot")) + `<div class="title"><h1>Quand passes-tu&nbsp;?</h1><p>Du mardi au samedi, de 12 h à 20 h.</p></div>
+  <div class="days">${D.map(x => `<button class="day ${S.day===x.k?"on":""}" data-day="${x.k}" aria-pressed="${S.day===x.k}" aria-label="${x.long}"><small>${x.dow}</small><b>${x.num}</b></button>`).join("")}</div>
+  <div class="slots">${T.map(t => `<button class="slot ${S.time===t?"on":""}" data-time="${t}" aria-pressed="${S.time===t}">${t}</button>`).join("")}</div>
+  <label class="lb">Tu préfères…</label>
+  <div class="grid2" style="margin-top:0">
+    <button class="pick ${S.mode==="drop"?"on":""}" data-mode="drop"><b>Je dépose</b><span>On te prévient quand c'est prêt</span></button>
+    <button class="pick ${S.mode==="wait"?"on":""}" data-mode="wait"><b>J'attends sur place</b><span>Pour les petites réparations</span></button>
+  </div>` + bar("Continuer", !!S.time, S.time && d ? "Le " + d.long + " à " + S.time : "Choisis une heure");
+}
+function vContact(){
+  const t = total();
+  return header(prevOf("contact"), stepTxt("contact")) + `<div class="title"><h1>Dernière étape</h1><p>Le ${esc(longDay(S.day))} à ${esc(S.time)} · ${S.mode==="drop" ? "je dépose" : "j'attends sur place"}</p></div>
+  ${summary()}
+  <label class="lb" for="name">Ton prénom</label><input id="name" maxlength="40" autocomplete="given-name" value="${esc(S.name)}" placeholder="Ex. : Karim">
+  <label class="lb" for="phone">Ton téléphone (WhatsApp de préférence)</label>
+  <div class="phone"><select id="cc" aria-label="Indicatif du pays">${COUNTRIES.map(([c,l]) => `<option value="${c}" ${S.cc===c?"selected":""}>${l}</option>`).join("")}<option value="x" ${S.cc==="x"?"selected":""}>Autre</option></select>
+  <input id="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" value="${esc(S.phone)}" placeholder="${S.cc==="x" ? "+ indicatif et numéro" : "0470 12 34 56"}"></div>
+  ${errMsg ? `<div class="err" role="alert">${esc(errMsg)}</div>` : ""}
+  <div class="ok"><b>Rien à payer maintenant.</b>On te confirme ta place sur WhatsApp. Tu paies à la boutique, quand c'est réparé${t ? "" : ", après le diagnostic"}.</div>`
+  + bar(busy ? "Envoi en cours…" : "Envoyer ma réservation", !busy, "Gratuit · annulation en un clic");
+}
+function vDone(){
+  const d = myResa || {};
+  return header() + `<div class="big">${I.check}</div><div class="center title"><h1>C'est envoyé !</h1><p>On t'attend le ${esc(longDay(d.day || S.day))} à ${esc(d.time || S.time)}.<br>On te confirme ta place sur WhatsApp très vite.</p></div>
+  <div class="card sum"><div class="l"><span>Où</span><b class="w" style="text-align:right">${esc(SHOP.addr)}</b></div><div class="l"><span>N° de réservation</span><b>${esc((lastId||"").slice(0,6).toUpperCase())}</b></div></div>
+  <div class="row"><button class="btn ghost" data-ics>Ajouter au calendrier</button><a class="btn ghost" href="${SHOP.maps}" target="_blank" rel="noopener">Itinéraire</a></div>
+  <div class="row"><button class="btn dark" data-go="home">Retour à l'accueil</button></div>`;
+}
+function vResa(){
+  const d = myResa; if (!d) return vHome();
+  const st = ["traitee","confirmee"].includes(d.status) ? '<span class="status g">Confirmée ✅</span>' : d.status === "annulee" ? '<span class="status r">Annulée</span>' : '<span class="status">En attente de confirmation</span>';
+  const pb = (d.problems||[]).map(k => (PROBLEMS.find(p => p[0]===k)||[k,k])[1]).join(", ");
+  return header("home") + `<div class="title"><h1>Ma réservation</h1></div>
+  <div class="card sum"><div class="l"><span>Statut</span>${st}</div><div class="l"><span>Quand</span><b>${esc(longDay(d.day))} à ${esc(d.time)}</b></div>
+  <div class="l"><span>Trottinette</span><b>${esc([d.brand,d.model].filter(Boolean).join(" ") || "—")}</b></div><div class="l"><span>Problème</span><b class="w" style="text-align:right">${esc(pb)}</b></div>
+  ${d.estimate ? `<div class="l tot"><span>À partir de</span><span>${eur(d.estimate)}</span></div>` : ""}</div>
+  <div class="row">${d.suiviId ? `<a class="btn" href="${SUIVI + encodeURIComponent(d.suiviId)}">Voir le suivi</a>` : ""}<a class="btn ghost" href="${SHOP.maps}" target="_blank" rel="noopener">Itinéraire</a><button class="btn ghost" data-ics>Calendrier</button></div>
+  ${["nouvelle","confirmee"].includes(d.status) ? `<div class="row"><button class="btn ghost" data-cancel style="color:#b3261e">Annuler ma réservation</button></div>` : ""}
+  ${errMsg ? `<div class="err" role="alert">${esc(errMsg)}</div>` : ""}`;
+}
+
+function render(){
+  const V = { home: vHome, pb: vPb, photos: vPhotos, prix: vPrix, slot: vSlot, contact: vContact, done: vDone, resa: vResa }[view] || vHome;
+  $("app").innerHTML = V();
+  $("wa").style.display = ["home","done","resa"].includes(view) ? "flex" : "none";
+}
+function go(v, fromPop){ view = v; errMsg = ""; render(); window.scrollTo(0,0);
+  if (!fromPop) { const url = v === "home" ? location.pathname : "#" + v; if (v === "home" || v === "done") history.replaceState({ v }, "", url); else history.pushState({ v }, "", url); } }
+window.addEventListener("popstate", () => { const v = (location.hash || "").slice(1) || "home"; go(["pb","photos","prix","slot","contact","resa"].includes(v) ? v : "home", true); });
+
+// ---------- Actions ----------
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button,[data-start]"); if (!b) return;
+  const D = b.dataset;
+  if (D.go) return go(D.go);
+  if ("start" in D) { S = { ...fresh(), name: S.name, cc: S.cc, phone: S.phone }; if (D.start) S.problems[D.start] = true; return go("pb"); }
+  if (D.scroll) { const el = $(D.scroll); if (el) el.scrollIntoView({ behavior: "smooth" }); return; }
+  if ("resa" in D) return go("resa");
+  if (D.pb) { S.problems[D.pb] = !S.problems[D.pb]; return render(); }
+  if ("addph" in D) return $("file").click();
+  if (D.rmph) { S.photos.splice(+D.rmph, 1); return render(); }
+  if (D.brand) { S.brand = S.brand === D.brand ? "" : D.brand; return render(); }
+  if (D.tire) { S.tire = D.tire; return render(); }
+  if (D.wheel) { S.wheel = D.wheel; return render(); }
+  if (D.brake) { S.brake = D.brake; return render(); }
+  if (D.side) { S.side = D.side; return render(); }
+  if (D.ent) { S.ent = D.ent; return render(); }
+  if (D.day) { S.day = D.day; S.time = null; return render(); }
+  if (D.time) { S.time = D.time; render(); const bt = document.querySelector("[data-next]"); if (bt) bt.focus({ preventScroll: true }); return; }
+  if (D.mode) { S.mode = D.mode; return render(); }
+  if ("ics" in D) return ics();
+  if ("cancel" in D) return cancel();
+  if ("next" in D) {
+    if (view === "contact") return send();
+    const n = nextOf(view); if (n) go(n);
+  }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.id === "note") S.note = t.value;
+  if (t.id === "model") S.model = t.value;
+  if (t.id === "name") S.name = t.value;
+  if (t.id === "phone") S.phone = t.value;
+});
+document.addEventListener("change", async (e) => {
+  const t = e.target;
+  if (t.id === "cc") { S.cc = t.value; render(); }
+  if (t.id === "file") {
+    const files = [...t.files].slice(0, 3 - S.photos.length);
+    for (const f of files) { try { S.photos.push(await compress(f)); } catch(err) {} }
+    render();
+  }
+});
+
+function fullPhone(){
+  let p = S.phone.replace(/[^\d+]/g, "");
+  if (S.cc === "x") return p.startsWith("+") ? p : (p.startsWith("00") ? "+" + p.slice(2) : "+" + p);
+  if (p.startsWith("+")) return p;
+  if (p.startsWith("00")) return "+" + p.slice(2);
+  return "+" + S.cc + p.replace(/^0/, "");
+}
+async function send(){
+  if (busy) return;
+  const name = S.name.trim(), phone = fullPhone();
+  if (name.length < 2) { errMsg = "Écris ton prénom."; return render(); }
+  if (!/^\+\d{8,15}$/.test(phone)) { errMsg = "Ce numéro ne semble pas complet. Vérifie-le."; return render(); }
+  busy = true; errMsg = ""; render();
+  const L = lines();
+  const data = {
+    name, phone, brand: S.brand, model: S.model.trim().slice(0,60), note: S.note.trim().slice(0,500),
+    problems: Object.keys(S.problems).filter(k => S.problems[k]),
+    choices: { tire: has("pneu") ? S.tire : "", wheel: has("pneu") ? S.wheel : "", brake: has("freins") ? S.brake : "", side: has("freins") ? S.side : "", entretien: has("entretien") ? S.ent : "" },
+    lines: L.map(l => ({ label: l.label, price: l.price == null ? -1 : l.price })),
+    estimate: total(), day: S.day, time: S.time, mode: S.mode, photoCount: S.photos.length,
+    status: "nouvelle", source: "appli", createdAt: Date.now()
+  };
+  try {
+    const ref = await addDoc(collection(db, "demandes"), data);
+    lastId = ref.id;
+    for (let i = 0; i < S.photos.length; i++) { try { await addDoc(collection(db, "demande_photos"), { demandeId: ref.id, order: i, data: S.photos[i] }); } catch(err) { console.error(err); } }
+    let ids = []; try { ids = JSON.parse(localStorage.getItem("bts-resas") || "[]"); } catch(err) {}
+    ids.push(ref.id); try { localStorage.setItem("bts-resas", JSON.stringify(ids.slice(-5))); localStorage.setItem("bts-client", JSON.stringify({ name, cc: S.cc, phone: S.phone })); } catch(err) {}
+    myResa = { id: ref.id, ...data };
+    busy = false; go("done");
+  } catch(err) {
+    console.error(err); busy = false;
+    errMsg = "L'envoi n'a pas marché. Vérifie ta connexion et réessaie, ou écris-nous sur WhatsApp.";
+    render();
+  }
+}
+async function cancel(){
+  if (!myResa) return;
+  try { await updateDoc(doc(db, "demandes", myResa.id), { status: "annulee" }); myResa.status = "annulee"; const id = myResa.id; myResa = null; go("home"); loadMyResa(); }
+  catch(err) { console.error(err); errMsg = "L'annulation n'a pas marché. Écris-nous sur WhatsApp."; render(); }
+}
+function ics(){
+  const d = myResa || { day: S.day, time: S.time }; if (!d.day) return;
+  const [y,m,dd] = d.day.split("-"), [hh,mm] = d.time.split(":");
+  const st = `${y}${m}${dd}T${hh}${mm}00`, endH = String(Math.min(23, +hh + 1)).padStart(2,"0");
+  const txt = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Bike Trott Store//FR","BEGIN:VEVENT","UID:" + (d.id || Date.now()) + "@biketrottstore.com",
+    "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g,"").slice(0,15) + "Z", "DTSTART;TZID=Europe/Brussels:" + st, "DTEND;TZID=Europe/Brussels:" + `${y}${m}${dd}T${endH}${mm}00`,
+    "SUMMARY:Bike Trott Store - réparation trottinette", "LOCATION:" + SHOP.addr.replace(/,/g,"\\,"), "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar" })); a.download = "bike-trott-store.ics"; a.click();
+}
+
+if (location.hash) history.replaceState(null, "", location.pathname);
+render();
+loadProducts(); loadOccasions(); loadMyResa();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

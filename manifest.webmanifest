@@ -1,0 +1,17 @@
+{
+  "name": "Bike Trott Store",
+  "short_name": "Bike Trott",
+  "description": "Réserve ta réparation de trottinette, suis-la en direct, et découvre nos trottinettes neuves et d'occasion.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef2ef",
+  "theme_color": "#eef2ef",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
