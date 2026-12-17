@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bike Trott Store</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@700&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2ef;--ink:#0c1410;--mute:#4f5d54;--line:#d6ded9;--green:#00b31a;--green-d:#00861a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Ubuntu,system-ui,sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:440px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 20px 40px}
+.logo{display:block;height:84px;margin:0 auto 20px}
+.card{background:#fff;border-radius:24px;padding:22px}
+h1{font-family:Rajdhani,sans-serif;font-size:30px;line-height:1.05;margin:0 0 8px}
+p{margin:0 0 6px;color:var(--mute)}
+label{display:block;font-weight:700;font-size:15px;margin:18px 0 8px}
+input{font:inherit;width:100%;border:2px solid var(--line);border-radius:16px;padding:14px;outline:none}
+input:focus{border-color:var(--green)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:18px;border:0;border-radius:999px;background:var(--green);color:#fff;font:inherit;font-weight:700;font-size:17px;text-decoration:none;cursor:pointer}
+.btn.dark{background:var(--ink)}
+.btn:disabled{background:#b9c4bd}
+.err{color:#b3261e;font-size:14px;margin-top:10px}
+.big{width:72px;height:72px;border-radius:36px;background:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:34px;color:#fff}
+.center{text-align:center}
+.foot{text-align:center;font-size:13px;color:var(--mute);margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="logo" src="logo.png" alt="Bike Trott Store">
+  <div class="card" id="box"><p class="center">Un instant…</p></div>
+  <p class="foot">Bike Trott Store · Chaussée d'Alsemberg 144, 1060 Saint-Gilles · 02 852 71 78</p>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, applyActionCode, verifyPasswordResetCode, confirmPasswordReset } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app = initializeApp({ apiKey: "AIzaSyDOieMul7rE31bjbZTeG4WyvCBFW3-wGNw", authDomain: "biketrottstore2212.firebaseapp.com", projectId: "biketrottstore2212",
+  storageBucket: "biketrottstore2212.firebasestorage.app", messagingSenderId: "518863129572", appId: "1:518863129572:web:6083c370106486717355f1" });
+const auth = getAuth(app); auth.languageCode = "fr";
+const box = document.getElementById("box");
+const q = new URLSearchParams(location.search), mode = q.get("mode"), code = q.get("oobCode");
+const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const APPLI = "https://app.biketrottstore.com/", ATELIER = "https://atelier.biketrottstore.com/";
+const show = (h) => { box.innerHTML = h; };
+const fail = (t) => show(`<h1>Ce lien ne marche plus</h1><p>${t || "Il a peut-être déjà été utilisé ou il est trop vieux."}</p><a class="btn dark" href="${APPLI}">Ouvrir l'appli</a>`);
+
+if (!code) fail("Le lien est incomplet.");
+else if (mode === "verifyEmail") {
+  applyActionCode(auth, code).then(() => show(`<div class="big">✓</div><h1 class="center">E-mail confirmé !</h1><p class="center">Ton compte Bike Trott Store est prêt. Retourne dans l'appli et touche « J'ai confirmé ».</p><a class="btn" href="${APPLI}#compte">Ouvrir l'appli</a>`))
+    .catch(() => fail());
+} else if (mode === "resetPassword") {
+  verifyPasswordResetCode(auth, code).then((email) => {
+    show(`<h1>Nouveau mot de passe</h1><p>Pour le compte <b>${esc(email)}</b></p>
+      <label for="p1">Nouveau mot de passe</label><input id="p1" type="password" autocomplete="new-password" placeholder="Au moins 6 caractères">
+      <label for="p2">Encore une fois</label><input id="p2" type="password" autocomplete="new-password">
+      <div class="err" id="err" role="alert"></div><button class="btn" id="go">Enregistrer</button>`);
+    document.getElementById("go").onclick = async (ev) => {
+      const p1 = document.getElementById("p1").value, p2 = document.getElementById("p2").value, err = document.getElementById("err");
+      if (p1.length < 6) return (err.textContent = "Au moins 6 caractères.");
+      if (p1 !== p2) return (err.textContent = "Les 2 mots de passe ne sont pas pareils.");
+      ev.target.disabled = true; ev.target.textContent = "Un instant…";
+      try {
+        await confirmPasswordReset(auth, code, p1);
+        const equipe = !!q.get("continueUrl") && q.get("continueUrl").indexOf("atelier") >= 0;
+        show(`<div class="big">✓</div><h1 class="center">C'est enregistré !</h1><p class="center">Tu peux te connecter avec ton nouveau mot de passe.</p><a class="btn" href="${APPLI}#compte">Ouvrir l'appli client</a><a class="btn dark" href="${ATELIER}">Ouvrir l'appli atelier</a>`);
+      } catch (e) { ev.target.disabled = false; ev.target.textContent = "Enregistrer"; err.textContent = e && e.code === "auth/weak-password" ? "Mot de passe trop faible." : "Ça n'a pas marché. Redemande un lien."; }
+    };
+  }).catch(() => fail());
+} else fail("Ce lien n'est pas reconnu.");
+</script>
+</body>
+</html>
