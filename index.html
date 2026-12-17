@@ -106,6 +106,7 @@ label.lb{display:block;font-weight:700;font-size:15px;margin:18px 0 8px}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
 .slot{min-height:44px;border-radius:14px;background:#fff;border:2px solid #fff;font-weight:700;font-size:15px}
 .slot.on{background:var(--green);color:#fff;border-color:var(--green)}
+.slot:disabled{background:transparent;border:2px dashed var(--line);color:#b9c4bd;text-decoration:line-through;cursor:default}
 .phone{display:flex;gap:8px}
 .phone select{width:118px;flex-shrink:0}
 .err{color:#b3261e;font-size:13px;margin-top:6px}
@@ -391,14 +392,23 @@ function summary(){
   ${t ? `<div class="l tot"><span>À partir de</span><span>${eur(t)}</span></div>` : ""}
   ${L.some(l => l.devis) ? `<div class="hint">Pour le reste, on fait un diagnostic sur place et on te donne le prix avant de réparer.</div>` : ""}</div>`;
 }
+const MAXSLOT = 2, PRIS = {};
+async function loadPris(day){
+  PRIS[day] = PRIS[day] || {};
+  try { const s = await getDoc(doc(db, "creneaux", day)); PRIS[day] = (s.exists() && s.data().pris) || {}; } catch(e) {}
+  if (view === "slot") render();
+}
 function vSlot(){
   const D = days(); if (!S.day || !D.find(d => d.k === S.day)) { S.day = D[0] && D[0].k; S.time = null; }
   const T = S.day ? times(S.day) : [];
-  if (S.time && !T.includes(S.time)) S.time = null;
+  if (S.day && !(S.day in PRIS)) loadPris(S.day);
+  const P = PRIS[S.day] || {}, full = (t) => (P[t] || 0) >= MAXSLOT;
+  if (S.time && (!T.includes(S.time) || full(S.time))) S.time = null;
   const d = D.find(x => x.k === S.day);
   return header(prevOf("slot"), stepTxt("slot")) + `<div class="title"><h1>Quand passes-tu&nbsp;?</h1><p>Du mardi au samedi, de 12 h à 20 h.</p></div>
   <div class="days">${D.map(x => `<button class="day ${S.day===x.k?"on":""}" data-day="${x.k}" aria-pressed="${S.day===x.k}" aria-label="${x.long}"><small>${x.dow}</small><b>${x.num}</b></button>`).join("")}</div>
-  <div class="slots">${T.map(t => `<button class="slot ${S.time===t?"on":""}" data-time="${t}" aria-pressed="${S.time===t}">${t}</button>`).join("")}</div>
+  <div class="slots">${T.map(t => `<button class="slot ${S.time===t?"on":""}" data-time="${t}" aria-pressed="${S.time===t}" ${full(t) ? 'disabled aria-label="' + t + ', complet"' : ""}>${t}</button>`).join("")}</div>
+  ${T.some(full) ? `<p class="hint">Les heures barrées sont complètes.</p>` : ""}
   <label class="lb">Tu préfères…</label>
   <div class="grid2" style="margin-top:0">
     <button class="pick ${S.mode==="drop"?"on":""}" data-mode="drop"><b>Je dépose</b><span>On te prévient quand c'est prêt</span></button>
@@ -593,7 +603,8 @@ async function send(){
     busy = false; go("done");
   } catch(err) {
     console.error(err); busy = false;
-    errMsg = err && err.code === "permission-denied" ? "Ta réservation n'a pas pu être enregistrée. Écris-nous sur WhatsApp, on s'en occupe." : "L'envoi n'a pas marché. Vérifie ta connexion et réessaie, ou écris-nous sur WhatsApp.";
+    if (err && err.code === "permission-denied") { delete PRIS[S.day]; await loadPris(S.day); }
+    errMsg = err && err.code === "permission-denied" ? ((PRIS[S.day] || {})[S.time] >= MAXSLOT ? "Oups, ce créneau vient d'être pris. Reviens en arrière et choisis une autre heure." : "Ta réservation n'a pas pu être enregistrée. Écris-nous sur WhatsApp, on s'en occupe.") : "L'envoi n'a pas marché. Vérifie ta connexion et réessaie, ou écris-nous sur WhatsApp.";
     render();
   }
 }
