@@ -163,6 +163,7 @@ body.hasnav .wrap{padding-bottom:170px}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, addDoc, doc, getDoc, getDocs, setDoc, updateDoc, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-lite.js";
+import { getMessaging, getToken, isSupported as msgSupported } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const app = initializeApp({
@@ -174,6 +175,7 @@ const app = initializeApp({
   appId: "1:518863129572:web:6083c370106486717355f1"
 });
 const db = getFirestore(app);
+const VAPID = "BOEk_513ZcZ331-HDjSqwJwQVeQZSw58VtsY7C62-cIB0lRAYXV0AlgkZXOA_bXJFnsm5YIMen2mZQQwhHEU38w";
 const auth = getAuth(app); auth.languageCode = "fr";
 
 // ---------- Réglages boutique ----------
@@ -483,10 +485,35 @@ function vContact(){
   <div class="ok"><b>Rien à payer maintenant.</b>On te confirme ta place sur WhatsApp. Tu paies à la boutique, quand c'est réparé${t ? "" : ", après le diagnostic"}.</div>`;
   return h + bar(busy ? "Envoi en cours…" : "Envoyer ma réservation", !busy, "Gratuit · annulation en un clic");
 }
+let pushOk = false;
+try { pushOk = localStorage.getItem("bts-cpush") === "1" && "Notification" in window && Notification.permission === "granted"; } catch(e) {}
+function pushBox(){
+  if (!user || !verified() || pushOk) return "";
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  if (ios && !standalone) return `<div class="card install"><span style="font-size:28px">🔔</span><p><b>Sois prévenu quand ta trott est prête</b><br>Installe d'abord l'appli : bouton Partager <b>⬆︎</b>, puis « Sur l'écran d'accueil ». Ouvre-la depuis l'icône et active les notifications.</p></div>`;
+  if (!("Notification" in window)) return "";
+  if (Notification.permission === "denied") return `<div class="note">Les notifications sont bloquées pour cette appli dans les réglages de ton téléphone.</div>`;
+  return `<div class="card install"><span style="font-size:28px">🔔</span><p style="flex-grow:1"><b>Sois prévenu quand ta trott est prête</b><br>Une notification quand ta réservation est confirmée et quand ta trottinette est prête.</p></div><div class="row" style="margin-top:8px"><button class="btn full" data-push>${busy ? "Un instant…" : "Activer les notifications"}</button></div>`;
+}
+async function enablePush(){
+  if (busy) return; busy = true; render();
+  try {
+    if (!(await msgSupported())) throw new Error("pas supporté");
+    const r = await Notification.requestPermission(); if (r !== "granted") throw new Error("refus");
+    const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+    const token = await getToken(getMessaging(app), { vapidKey: VAPID, serviceWorkerRegistration: reg });
+    if (!token) throw new Error("pas de jeton");
+    await setDoc(doc(db, "clientTokens", token), { uid: user.uid, updatedAt: Date.now() });
+    pushOk = true; try { localStorage.setItem("bts-cpush", "1"); } catch(e) {}
+    okMsg = "🔔 C'est activé ! On te prévient sur ce téléphone.";
+  } catch(e) { console.error(e); errMsg = "Les notifications n'ont pas pu être activées sur ce téléphone."; }
+  busy = false; render();
+}
 function vCompte(){
   let h = header("home") + `<div class="title"><h1>Mon compte</h1>${user ? "" : "<p>Crée ton compte pour réserver et suivre tes réparations.</p>"}</div>`;
   if (!user || !verified()) return h + authBox();
   h += `<div class="card sum"><div class="l"><span>Prénom</span><b>${esc(profile && profile.name || user.displayName || "")}</b></div><div class="l"><span>Téléphone</span><b>${esc(profile && profile.phone || "")}</b></div><div class="l"><span>E-mail</span><b class="w" style="text-align:right">${esc(user.email)}</b></div></div>`;
+  h += pushBox() + (okMsg ? `<div class="okm">${esc(okMsg)}</div>` : "");
   h += `<div class="sec"><h2>Mes réservations</h2></div><div class="card">`;
   if (!myList.length) h += `<p style="margin:0" class="hint">Pas encore de réservation.</p><div class="row"><button class="btn" data-start>Réserver ma place</button></div>`;
   for (const d of myList) {
@@ -504,6 +531,7 @@ function vDone(){
   const d = myResa || {};
   return header() + `<div class="big">${I.check}</div><div class="center title"><h1>C'est envoyé !</h1><p>On t'attend le ${esc(longDay(d.day || S.day))} à ${esc(d.time || S.time)}.<br>On te confirme ta place sur WhatsApp très vite.</p></div>
   <div class="card sum"><div class="l"><span>Où</span><b class="w" style="text-align:right">${esc(SHOP.addr)}</b></div><div class="l"><span>N° de réservation</span><b>${esc((lastId||"").slice(0,6).toUpperCase())}</b></div></div>
+  ${pushBox()}${okMsg ? `<div class="okm">${esc(okMsg)}</div>` : ""}${errMsg ? `<div class="err">${esc(errMsg)}</div>` : ""}
   <div class="row"><button class="btn ghost" data-ics>Ajouter au calendrier</button><a class="btn ghost" href="${SHOP.maps}" target="_blank" rel="noopener">Itinéraire</a></div>
   <div class="row"><button class="btn dark" data-go="home">Retour à l'accueil</button></div>`;
 }
@@ -544,6 +572,7 @@ document.addEventListener("click", async (e) => {
   if (D.day) { S.day = D.day; S.time = null; return render(); }
   if (D.time) { S.time = D.time; render(); const bt = document.querySelector("[data-next]"); if (bt) bt.focus({ preventScroll: true }); return; }
   if (D.mode) { S.mode = D.mode; return render(); }
+  if ("push" in D) return enablePush();
   if ("ics" in D) return ics();
   if (D.cancel) return cancel(D.cancel);
   if ("next" in D) {
